@@ -1,81 +1,76 @@
 :root {
-  --bg: #1e1e2e;
-  --text: #cdd6f4;
-  --mauve: #cba6f7;
-  --green: #a6e3a1;
-  --red: #f38ba8;
-  --yellow: #f9e2af;
-  --blue: #89b4fa;
-  --surface: #313244;
+  --bg: #11111b; --surface: rgba(49, 50, 68, 0.6); --text: #cdd6f4;
+  --mauve: #cba6f7; --green: #a6e3a1; --red: #f38ba8; --yellow: #f9e2af; --blue: #89b4fa;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 body {
-  background-color: var(--bg);
-  color: var(--text);
-  font-family: 'JetBrains Mono', monospace;
-  line-height: 1.6;
-  padding: 2rem;
-  min-height: 100vh;
+  background-color: var(--bg); color: var(--text);
+  font-family: 'JetBrains Mono', monospace; line-height: 1.6;
+  min-height: 100vh; overflow-x: hidden; position: relative;
 }
 
-.container { max-width: 800px; margin: 0 auto; }
+/* Efek Animasi Glow di Background */
+.glow-bg {
+  position: fixed; top: -50%; left: -50%; width: 200%; height: 200%;
+  background: radial-gradient(circle at 50% 50%, rgba(203, 166, 247, 0.05) 0%, transparent 40%),
+              radial-gradient(circle at 80% 20%, rgba(137, 180, 250, 0.05) 0%, transparent 40%);
+  animation: rotate 20s linear infinite; z-index: -1;
+}
+@keyframes rotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+.container { max-width: 900px; margin: 0 auto; padding: 2rem; }
 
 header {
-  margin-bottom: 2rem;
-  border-bottom: 2px solid var(--surface);
-  padding-bottom: 1rem;
+  background: var(--surface); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  padding: 1.5rem; border-radius: 16px; border: 1px solid rgba(255,255,255,0.05);
+  margin-bottom: 2rem; box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
 }
 
-h1 { color: var(--mauve); font-size: 1.8rem; margin-bottom: 0.5rem; }
+.header-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 0.5rem; }
+h1 { color: var(--mauve); font-size: 1.5rem; text-shadow: 0 0 10px rgba(203, 166, 247, 0.3); }
+p { color: var(--text); opacity: 0.7; font-size: 0.85rem; margin-bottom: 1.5rem; }
+code { background-color: rgba(203, 166, 247, 0.1); color: var(--mauve); padding: 0.2rem 0.4rem; border-radius: 4px; }
 
-p { color: var(--text); opacity: 0.8; font-size: 0.9rem; }
+/* Status Indikator (Titik Nyala) */
+.status { display: flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0.8rem; background: rgba(166, 227, 161, 0.1); color: var(--green); border-radius: 20px; font-size: 0.8rem; font-weight: bold; border: 1px solid var(--green); }
+.status::before { content: ''; display: block; width: 8px; height: 8px; border-radius: 50%; background: var(--green); animation: pulse 2s infinite; }
+.status.error { background: rgba(243, 139, 168, 0.1); color: var(--red); border-color: var(--red); }
+.status.error::before { background: var(--red); }
 
-code {
-  background-color: var(--surface);
-  padding: 0.2rem 0.4rem;
-  border-radius: 4px;
-  color: var(--yellow);
-}
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(166, 227, 161, 0.7); } 70% { box-shadow: 0 0 0 6px rgba(166, 227, 161, 0); } 100% { box-shadow: 0 0 0 0 rgba(166, 227, 161, 0); } }
 
-.status {
-  display: inline-block;
-  margin-top: 1rem;
-  padding: 0.4rem 0.8rem;
-  background-color: rgba(166, 227, 161, 0.1);
-  color: var(--green);
-  border: 1px solid var(--green);
-  border-radius: 20px;
-  font-size: 0.8rem;
-  font-weight: bold;
-}
+/* Search & Controls */
+.controls { display: flex; gap: 1rem; }
+input#search-input { flex: 1; padding: 0.8rem; border-radius: 8px; background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.1); color: var(--text); font-family: inherit; transition: 0.3s; }
+input#search-input:focus { outline: none; border-color: var(--mauve); box-shadow: 0 0 10px rgba(203, 166, 247, 0.2); }
 
-.status.error { background-color: rgba(243, 139, 168, 0.1); color: var(--red); border-color: var(--red); }
+.btn-pause { padding: 0.8rem 1rem; border-radius: 8px; background: transparent; border: 1px solid var(--yellow); color: var(--yellow); cursor: pointer; font-family: inherit; font-weight: bold; transition: 0.3s; }
+.btn-pause:hover { background: rgba(249, 226, 175, 0.1); }
+.btn-pause.paused { border-color: var(--green); color: var(--green); }
 
+/* Kartu Commit */
 .commit-list { display: flex; flex-direction: column; gap: 1rem; }
-
 .commit-card {
-  background-color: var(--surface);
-  padding: 1.2rem;
-  border-radius: 8px;
-  border-left: 4px solid var(--blue);
-  transition: transform 0.2s, border-left-color 0.2s;
-  text-decoration: none;
-  color: inherit;
-  display: block;
+  background: var(--surface); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  padding: 1.2rem; border-radius: 12px; border: 1px solid rgba(255,255,255,0.05);
+  text-decoration: none; color: inherit; display: block;
+  transition: all 0.3s ease; position: relative; overflow: hidden;
 }
+.commit-card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--blue); transition: 0.3s; }
+.commit-card:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(0,0,0,0.2); border-color: rgba(255,255,255,0.15); background: rgba(49, 50, 68, 0.9); }
+.commit-card:hover::before { background: var(--mauve); box-shadow: 0 0 10px var(--mauve); }
 
-.commit-card:hover { transform: translateY(-2px); border-left-color: var(--mauve); }
+.commit-message { color: var(--text); font-weight: bold; font-size: 1rem; margin-bottom: 0.8rem; word-break: break-word; }
+.commit-meta { display: flex; justify-content: space-between; font-size: 0.75rem; opacity: 0.7; flex-wrap: wrap; gap: 0.5rem; }
 
-.commit-message { color: var(--text); font-weight: bold; font-size: 1rem; margin-bottom: 0.5rem; word-break: break-word; }
+.commit-tag { padding: 0.1rem 0.5rem; border-radius: 4px; font-size: 0.7rem; font-weight: bold; margin-right: 0.5rem; text-transform: uppercase; }
+.tag-sync { background: rgba(166, 227, 161, 0.2); color: var(--green); }
+.tag-feat { background: rgba(137, 180, 250, 0.2); color: var(--blue); }
+.tag-fix { background: rgba(243, 139, 168, 0.2); color: var(--red); }
+.tag-init { background: rgba(203, 166, 247, 0.2); color: var(--mauve); }
 
-.commit-meta { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--text); opacity: 0.6; flex-wrap: wrap; gap: 0.5rem; }
-
-.commit-sha { color: var(--yellow); }
-
-footer { margin-top: 3rem; text-align: center; font-size: 0.8rem; opacity: 0.5; border-top: 1px solid var(--surface); padding-top: 1rem; }
-
+.commit-sha { color: var(--yellow); background: rgba(249, 226, 175, 0.1); padding: 0.1rem 0.4rem; border-radius: 4px; }
+footer { margin-top: 3rem; text-align: center; font-size: 0.75rem; opacity: 0.4; }
 .loading { text-align: center; color: var(--mauve); padding: 2rem; animation: pulse 1.5s infinite; }
-
-@keyframes pulse { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }

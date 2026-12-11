@@ -8,11 +8,20 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 </head>
 <body>
+  <div class="glow-bg"></div>
+  
   <div class="container">
     <header>
-      <h1>📡 Live Dotfiles Watcher</h1>
-      <button id="refresh-btn" style="margin-bottom: 1rem; padding: 0.5rem 1rem; background: #313244; color: #cdd6f4; border: 1px solid #cba6f7; border-radius: 6px; cursor: pointer; font-family: inherit;">🔄 Refresh Manual</button>
-      <div class="status" id="status">Menghubungkan...</div>
+      <div class="header-top">
+        <h1>📡 Dotfiles Watcher</h1>
+        <div class="status" id="status">Menghubungkan...</div>
+      </div>
+      <p>Memantau repo: <code>razzaqinspires/dotfiles-termux</code></p>
+      
+      <div class="controls">
+        <input type="text" id="search-input" placeholder="🔍 Cari commit (misal: sync, fix, init)...">
+        <button id="pause-btn" class="btn-pause">⏸ Pause Auto-Refresh</button>
+      </div>
     </header>
 
     <main>
@@ -22,7 +31,7 @@
     </main>
 
     <footer>
-      <p>Terakhir diperbarui: <span id="last-updated">-</span></p>
+      <p>Terakhir diperbarui: <span id="last-updated">-</span> | Created by razzaqinspires</p>
     </footer>
   </div>
   <script src="script.js"></script>

@@ -3,24 +3,16 @@ module.exports = async (req, res) => {
   const owner = 'razzaqinspires';
   const repo = 'dotfiles-termux';
 
-  if (!token) {
-    return res.status(500).json({ error: 'Token GitHub belum diset di Vercel.' });
-  }
+  if (!token) return res.status(500).json({ error: 'Token belum diset.' });
 
   try {
     const response = await fetch(`https://api.github.com/repos/${owner}/${repo}/commits?per_page=50`, {
-      headers: {
-        'Authorization': `Bearer ${token}`,
-        'Accept': 'application/vnd.github.v3+json',
-        'User-Agent': 'Vercel-Dotfiles-Watcher'
-      },
+      headers: { 'Authorization': `Bearer ${token}`, 'User-Agent': 'Vercel-Watcher' },
     });
 
-    if (!response.ok) throw new Error('Gagal mengambil data dari GitHub');
-
+    if (!response.ok) throw new Error('Gagal mengambil data');
     const data = await response.json();
     
-    // Rapikan data agar ringan dikirim ke website
     const simplified = data.map(item => ({
       sha: item.sha.substring(0, 7),
       message: item.commit.message,
@@ -29,7 +21,6 @@ module.exports = async (req, res) => {
       url: item.html_url
     }));
 
-    // Simpan cache 30 detik agar tidak kena limit API GitHub
     res.setHeader('Cache-Control', 's-maxage=30, stale-while-revalidate');
     res.status(200).json(simplified);
   } catch (error) {
