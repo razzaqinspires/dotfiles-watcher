@@ -18,16 +18,28 @@ async function fetchCommits() {
       return;
     }
 
-    commitList.innerHTML = commits.map(commit => `
+    // Ganti bagian dalam .map(commit => ...) dengan ini:
+    commitList.innerHTML = data.map(commit => {
+      // Logika waktu relatif
+      const date = new Date(commit.date);
+      const now = new Date();
+      const diffMins = Math.round((now - date) / 60000);
+      let timeStr = date.toLocaleString('id-ID');
+      if (diffMins < 1) timeStr = "Baru saja";
+      else if (diffMins < 60) timeStr = `${diffMins} menit lalu`;
+      else if (diffMins < 1440) timeStr = `${Math.round(diffMins/60)} jam lalu`;
+      else timeStr = `${Math.round(diffMins/1440)} hari lalu`;
+
+      return `
       <a href="${commit.url}" target="_blank" class="commit-card">
         <div class="commit-message">${commit.message}</div>
         <div class="commit-meta">
           <span>👤 ${commit.author}</span>
           <span class="commit-sha">#${commit.sha}</span>
-          <span>🕒 ${new Date(commit.date).toLocaleString('id-ID')}</span>
+          <span>🕒 ${timeStr}</span>
         </div>
       </a>
-    `).join('');
+    `}).join('');
 
     lastUpdatedEl.textContent = new Date().toLocaleTimeString('id-ID');
   } catch (error) {
@@ -41,3 +53,10 @@ fetchCommits();
 
 // Auto-refresh setiap 30 detik (24/7)
 setInterval(fetchCommits, 30000);
+
+// Tambahkan di paling bawah file:
+document.getElementById('refresh-btn').addEventListener('clic>
+    fetchCommits();
+    document.getElementById('refresh-btn').textContent = '⏳ >
+    setTimeout(() => document.getElementById('refresh-btn').t>
+});
