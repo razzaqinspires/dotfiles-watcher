@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Live Dotfiles Watcher</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>📡 Live Dotfiles Watcher</h1>
+      <p>Memantau perubahan pada <code>razzaqinspires/dotfiles-termux</code></p>
+      <div class="status" id="status">Menghubungkan...</div>
+    </header>
+
+    <main>
+      <div id="commit-list" class="commit-list">
+        <div class="loading">Memuat riwayat...</div>
+      </div>
+    </main>
+
+    <footer>
+      <p>Terakhir diperbarui: <span id="last-updated">-</span></p>
+    </footer>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>
