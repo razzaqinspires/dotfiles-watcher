@@ -3,36 +3,70 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Live Dotfiles Watcher</title>
+  <title>Dotfiles Command Center</title>
   <link rel="stylesheet" href="style.css">
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
 </head>
 <body>
-  <div class="glow-bg"></div>
+  <div class="bg-mesh"></div>
   
-  <div class="container">
-    <header>
-      <div class="header-top">
-        <h1>📡 Dotfiles Watcher</h1>
-        <div class="status" id="status">Menghubungkan...</div>
+  <div class="app-container">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="brand">
+        <i class="ph-fill ph-terminal-window"></i>
+        <h1>Dotfiles<span>.cc</span></h1>
       </div>
-      <p>Memantau repo: <code>razzaqinspires/dotfiles-termux</code></p>
       
-      <div class="controls">
-        <input type="text" id="search-input" placeholder="🔍 Cari commit (misal: sync, fix, init)...">
-        <button id="pause-btn" class="btn-pause">⏸ Pause Auto-Refresh</button>
+      <div class="repo-card">
+        <div class="repo-header">
+          <i class="ph-fill ph-git-branch"></i> Repositori
+        </div>
+        <div class="repo-name">razzaqinspires/dotfiles-termux</div>
+        <div class="status" id="status">
+          <span class="dot"></span> Menghubungkan...
+        </div>
       </div>
-    </header>
 
-    <main>
-      <div id="commit-list" class="commit-list">
-        <div class="loading">Memuat riwayat...</div>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <span class="stat-label">Total Commit</span>
+          <span class="stat-value" id="total-commits">0</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Terakhir</span>
+          <span class="stat-value" id="last-commit-time">-</span>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button id="pause-btn" class="btn-action"><i class="ph-bold ph-pause"></i> Jeda Auto-Refresh</button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+      <header class="topbar">
+        <div class="search-box">
+          <i class="ph ph-magnifying-glass"></i>
+          <input type="text" id="search-input" placeholder="Cari pesan commit...">
+        </div>
+        <div class="tabs">
+          <button class="tab active" data-filter="all">Semua</button>
+          <button class="tab" data-filter="sync">Sync</button>
+          <button class="tab" data-filter="feat">Fitur</button>
+          <button class="tab" data-filter="fix">Perbaikan</button>
+        </div>
+      </header>
+
+      <div class="commit-stream" id="commit-list">
+        <!-- Skeleton Loading -->
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
       </div>
     </main>
-
-    <footer>
-      <p>Terakhir diperbarui: <span id="last-updated">-</span> | Created by razzaqinspires</p>
-    </footer>
   </div>
   <script src="script.js"></script>
 </body>

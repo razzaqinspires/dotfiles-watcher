@@ -1,99 +1,130 @@
 const commitList = document.getElementById('commit-list');
 const statusEl = document.getElementById('status');
-const lastUpdatedEl = document.getElementById('last-updated');
 const searchInput = document.getElementById('search-input');
 const pauseBtn = document.getElementById('pause-btn');
+const totalCommitsEl = document.getElementById('total-commits');
+const lastCommitTimeEl = document.getElementById('last-commit-time');
+const tabs = document.querySelectorAll('.tab');
 
-let allCommits = []; // Menyimpan data asli
-let isPaused = false; // Status Jeda
+let allCommits = [];
+let isPaused = false;
+let currentFilter = 'all';
+let currentSearch = '';
 
-// Fungsi mendeteksi tag dari pesan commit
-function getTag(message) {
-  const msg = message.toLowerCase();
-  if (msg.startsWith('sync')) return '<span class="commit-tag tag-sync">Sync</span>';
-  if (msg.startsWith('feat')) return '<span class="commit-tag tag-feat">Feat</span>';
-  if (msg.startsWith('fix')) return '<span class="commit-tag tag-fix">Fix</span>';
-  if (msg.startsWith('init')) return '<span class="commit-tag tag-init">Init</span>';
+function getTag(msg) {
+  const m = msg.toLowerCase();
+  if (m.startsWith('sync')) return '<span class="tag tag-sync">SYNC</span>';
+  if (m.startsWith('feat')) return '<span class="tag tag-feat">FEAT</span>';
+  if (m.startsWith('fix')) return '<span class="tag tag-fix">FIX</span>';
   return '';
 }
 
-// Fungsi menghitung waktu relatif
 function timeAgo(dateStr) {
-  const diffMins = Math.floor((new Date() - new Date(dateStr)) / 60000);
-  if (diffMins < 1) return "Baru saja";
-  if (diffMins < 60) return `${diffMins} mnt lalu`;
-  if (diffMins < 1440) return `${Math.floor(diffMins/60)} jam lalu`;
-  return `${Math.floor(diffMins/1440)} hari lalu`;
+  const diff = Math.floor((new Date() - new Date(dateStr)) / 60000);
+  if (diff < 1) return "Baru saja";
+  if (diff < 60) return `${diff} mnt lalu`;
+  if (diff < 1440) return `${Math.floor(diff/60)} jam lalu`;
+  return `${Math.floor(diff/1440)} hari lalu`;
 }
 
-// Fungsi Render HTML
-function renderCommits(data) {
+function render(data) {
   if (!data || data.length === 0) {
-    commitList.innerHTML = '<div class="loading">Tidak ada commit yang cocok.</div>';
+    commitList.innerHTML = '<div style="text-align:center; padding: 2rem; color: #a6adc8;">Tidak ada commit ditemukan.</div>';
     return;
   }
 
-  commitList.innerHTML = data.map(commit => `
-    <a href="${commit.url}" target="_blank" class="commit-card">
-      <div class="commit-message">
-        ${getTag(commit.message)} ${commit.message}
+  commitList.innerHTML = data.map(c => `
+    <div class="commit-card">
+      <div class="commit-info">
+        <div class="commit-msg">${getTag(c.message)} ${c.message}</div>
+        <div class="commit-meta">
+          <span><i class="ph-fill ph-user"></i> ${c.author}</span>
+          <span><i class="ph-fill ph-clock"></i> ${timeAgo(c.date)}</span>
+        </div>
       </div>
-      <div class="commit-meta">
-        <span>👤 ${commit.author}</span>
-        <span class="commit-sha">#${commit.sha}</span>
-        <span>🕒 ${timeAgo(commit.date)}</span>
-      </div>
-    </a>
+      <button class="copy-btn" data-sha="${c.sha}" title="Copy SHA"><i class="ph ph-copy"></i></button>
+    </div>
   `).join('');
+
+  // Setup Copy Button
+  document.querySelectorAll('.copy-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      const sha = e.currentTarget.getAttribute('data-sha');
+      navigator.clipboard.writeText(sha);
+      const original = e.currentTarget.innerHTML;
+      e.currentTarget.innerHTML = '<i class="ph-bold ph-check"></i>';
+      e.currentTarget.classList.add('copied');
+      setTimeout(() => {
+        e.currentTarget.innerHTML = original;
+        e.currentTarget.classList.remove('copied');
+      }, 2000);
+    });
+  });
 }
 
-// Fungsi Ambil Data API
-async function fetchCommits() {
-  if (isPaused) return; 
-  try {
-    statusEl.className = 'status';
-    statusEl.textContent = 'Memuat...';
+function applyFilter() {
+  const filtered = allCommits.filter(c => {
+    const matchSearch = c.message.toLowerCase().includes(currentSearch) || c.author.toLowerCase().includes(currentSearch);
+    const matchTab = currentFilter === 'all' || c.message.toLowerCase().startsWith(currentFilter);
+    return matchSearch && matchTab;
+  });
+  render(filtered);
+}
 
-    const response = await fetch('/api/commits');
-    const data = await response.json();
-    if (!response.ok) throw new Error(data.error || 'Gagal mengambil data');
+async function fetchCommits() {
+  if (isPaused) return;
+  try {
+    if (allCommits.length === 0) {
+      commitList.innerHTML = '<div class="skeleton-card"></div><div class="skeleton-card"></div><div class="skeleton-card"></div>';
+    }
     
-    statusEl.textContent = 'LIVE';
-    allCommits = data; // Simpan data ke variabel global
-    handleSearch(); // Render dengan filter pencarian saat ini
-    lastUpdatedEl.textContent = new Date().toLocaleTimeString('id-ID');
-  } catch (error) {
+    statusEl.className = 'status';
+    statusEl.innerHTML = '<span class="dot"></span> Memuat...';
+
+    const res = await fetch('/api/commits');
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error);
+
+    statusEl.innerHTML = '<span class="dot"></span> Terhubung';
+    allCommits = data;
+    
+    // Update Stats
+    totalCommitsEl.textContent = data.length;
+    if (data.length > 0) lastCommitTimeEl.textContent = timeAgo(data[0].date);
+
+    applyFilter();
+  } catch (err) {
     statusEl.className = 'status error';
-    statusEl.textContent = 'OFFLINE';
-    commitList.innerHTML = `<div class="loading">Gagal terhubung: ${error.message}</div>`;
+    statusEl.innerHTML = '<span class="dot"></span> Offline';
+    if (allCommits.length === 0) commitList.innerHTML = `<div style="color:var(--red); text-align:center;">Gagal: ${err.message}</div>`;
   }
 }
 
-// Fungsi untuk mencari (Filter)
-function handleSearch() {
-  const keyword = searchInput.value.toLowerCase();
-  const filtered = allCommits.filter(c => c.message.toLowerCase().includes(keyword) || c.author.toLowerCase().includes(keyword));
-  renderCommits(filtered);
-}
+// Event Listeners
+searchInput.addEventListener('input', (e) => { currentSearch = e.target.value.toLowerCase(); applyFilter(); });
 
-// Event Listener: Pencarian diketik
-searchInput.addEventListener('input', handleSearch);
+tabs.forEach(tab => {
+  tab.addEventListener('click', (e) => {
+    tabs.forEach(t => t.classList.remove('active'));
+    e.target.classList.add('active');
+    currentFilter = e.target.getAttribute('data-filter');
+    applyFilter();
+  });
+});
 
-// Event Listener: Tombol Pause/Resume
 pauseBtn.addEventListener('click', () => {
   isPaused = !isPaused;
   if (isPaused) {
-    pauseBtn.textContent = '▶ Resume Auto-Refresh';
+    pauseBtn.innerHTML = '<i class="ph-bold ph-play"></i> Lanjutkan Refresh';
     pauseBtn.classList.add('paused');
-    statusEl.textContent = 'PAUSED';
-    statusEl.className = 'status error'; // Ubah warna jadi merah
+    statusEl.innerHTML = '<span class="dot"></span> Dijeda (Paused)';
+    statusEl.className = 'status error';
   } else {
-    pauseBtn.textContent = '⏸ Pause Auto-Refresh';
+    pauseBtn.innerHTML = '<i class="ph-bold ph-pause"></i> Jeda Auto-Refresh';
     pauseBtn.classList.remove('paused');
-    fetchCommits(); // Langsung tarik data saat resume
+    fetchCommits();
   }
 });
 
-// Jalankan pertama kali & interval 30 detik
 fetchCommits();
 setInterval(fetchCommits, 30000);
